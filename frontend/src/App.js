@@ -19,6 +19,8 @@ import PatientProfile from './pages/PatientProfile';
 import PatientHistory from './pages/PatientHistory';
 import OrganDonationPortal from './pages/OrganDonationPortal';
 import OrganSearch from './pages/OrganSearch';
+import AddDoctor from './pages/AddDoctor';
+import AddPatient from './pages/AddPatient'; // Import AddPatient
 import './App.css';
 
 function App() {
@@ -34,7 +36,9 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/doctors" element={<DoctorManagement />} />
+            <Route path="/admin/doctors/add" element={<AddDoctor />} />
             <Route path="/admin/patients" element={<PatientManagement />} />
+            <Route path="/admin/patients/add" element={<AddPatient />} /> {/* Add route for AddPatient */}
             <Route path="/admin/feedback" element={<FeedbackListing />} />
             <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
             <Route path="/doctor/profile" element={<DoctorProfile />} />

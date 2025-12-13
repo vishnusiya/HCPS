@@ -1,19 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom'; // Import Link
 
 const DoctorManagement = () => {
-  // Dummy data for doctors
-  const [doctors, setDoctors] = useState([
-    { id: 1, name: 'Dr. Alice Smith', email: 'alice.smith@hcps.com', specialty: 'Cardiology', phone: '555-1111' },
-    { id: 2, name: 'Dr. Bob Johnson', email: 'bob.j@hcps.com', specialty: 'Pediatrics', phone: '555-2222' },
-    { id: 3, name: 'Dr. Carol White', email: 'carol.w@hcps.com', specialty: 'Dermatology', phone: '555-3333' },
-  ]);
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const response = await axios.get('http://localhost:8000/api/admin/doctors/');
+        // Map backend data to match frontend's expected structure
+        const fetchedDoctors = response.data.map(doc => ({
+          id: doc.user, // Assuming user ID is the primary key for DoctorProfile
+          name: doc.username,
+          email: doc.email,
+          specialty: doc.specialization,
+          phone: doc.phone,
+        }));
+        setDoctors(fetchedDoctors);
+      } catch (err) {
+        setError(err);
+        console.error("Error fetching doctors:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
 
   const handleDelete = (id) => {
     if (window.confirm(`Are you sure you want to delete doctor with ID: ${id}?`)) {
+      // Dummy delete action for now, will integrate with backend DELETE API later
       setDoctors(doctors.filter(doctor => doctor.id !== id));
       alert(`Doctor with ID ${id} deleted (dummy action).`);
     }
   };
+
+  if (loading) {
+    return <div className="container mt-4 text-center">Loading doctors...</div>;
+  }
+
+  if (error) {
+    return <div className="container mt-4 alert alert-danger">Error: {error.message}. Please ensure you are logged in as an admin.</div>;
+  }
 
   return (
     <div className="container mt-4">
@@ -21,7 +53,7 @@ const DoctorManagement = () => {
 
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h4>List of Doctors</h4>
-        <button className="btn btn-primary">Add New Doctor</button>
+        <Link to="/admin/doctors/add" className="btn btn-primary">Add New Doctor</Link> {/* Changed to Link */}
       </div>
 
       {doctors.length > 0 ? (
