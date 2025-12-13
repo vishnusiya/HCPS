@@ -1,6 +1,9 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout # Import logout
+from rest_framework.views import APIView # Import APIView
+# from rest_framework.permissions import IsAuthenticated # Will be used with JWT
+
 from .serializers import UserSerializer, DoctorProfileSerializer, PatientProfileSerializer
 from .models import DoctorProfile, PatientProfile
 
@@ -28,3 +31,10 @@ class RegisterView(generics.CreateAPIView):
             status=status.HTTP_201_CREATED,
             headers=headers
         )
+
+class LogoutView(APIView):
+    # permission_classes = [IsAuthenticated] # Will be used with JWT
+
+    def post(self, request):
+        logout(request)
+        return Response({"message": "Successfully logged out."}, status=status.HTTP_200_OK)

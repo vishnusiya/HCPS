@@ -1,23 +1,47 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 
 const DoctorDashboard = () => {
-  // Dummy data for demonstration
-  const dashboardStats = {
-    upcomingAppointments: 5,
-    totalPatients: 75,
-    pendingRequests: 3,
-  };
+  const [dashboardData, setDashboardData] = useState({
+    upcoming_appointments: 0,
+    total_patients: 0,
+    pending_requests: 0,
+    recent_patients: [],
+    doctor_name: 'Doctor',
+    doctor_email: '',
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const recentPatients = [
-    { id: 101, name: 'John Doe', lastVisit: '2025-12-10' },
-    { id: 102, name: 'Jane Smith', lastVisit: '2025-12-08' },
-    { id: 103, name: 'Peter Jones', lastVisit: '2025-12-05' },
-  ];
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        // For now, no authentication token is sent. This will be added with JWT.
+        const response = await axios.get('http://localhost:8000/api/doctors/dashboard/');
+        setDashboardData(response.data);
+      } catch (err) {
+        setError(err);
+        console.error("Error fetching doctor dashboard data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  if (loading) {
+    return <div className="container mt-4 text-center">Loading dashboard...</div>;
+  }
+
+  if (error) {
+    return <div className="container mt-4 alert alert-danger">Error: {error.message}. Please ensure you are logged in and have a doctor profile.</div>;
+  }
 
   return (
     <div className="container mt-4">
-      <h2 className="mb-4">Doctor Dashboard</h2>
+      <h2 className="mb-4">Welcome, {dashboardData.doctor_name}!</h2>
 
       <div className="row">
         {/* Upcoming Appointments Card */}
@@ -25,7 +49,7 @@ const DoctorDashboard = () => {
           <div className="card text-white bg-primary h-100">
             <div className="card-body">
               <h5 className="card-title">Upcoming Appointments</h5>
-              <p className="card-text display-4">{dashboardStats.upcomingAppointments}</p>
+              <p className="card-text display-4">{dashboardData.upcoming_appointments}</p>
               <Link to="/doctor/appointments" className="btn btn-light">View Appointments</Link>
             </div>
           </div>
@@ -36,7 +60,7 @@ const DoctorDashboard = () => {
           <div className="card text-white bg-success h-100">
             <div className="card-body">
               <h5 className="card-title">Total Patients</h5>
-              <p className="card-text display-4">{dashboardStats.totalPatients}</p>
+              <p className="card-text display-4">{dashboardData.total_patients}</p>
               <Link to="/doctor/patients" className="btn btn-light">Manage Patients</Link>
             </div>
           </div>
@@ -47,7 +71,7 @@ const DoctorDashboard = () => {
           <div className="card text-white bg-warning h-100">
             <div className="card-body">
               <h5 className="card-title">Pending Requests</h5>
-              <p className="card-text display-4">{dashboardStats.pendingRequests}</p>
+              <p className="card-text display-4">{dashboardData.pending_requests}</p>
               <Link to="/doctor/requests" className="btn btn-light">Review Requests</Link>
             </div>
           </div>
@@ -56,9 +80,9 @@ const DoctorDashboard = () => {
 
       <div className="mt-4">
         <h3>Recent Patients</h3>
-        {recentPatients.length > 0 ? (
+        {dashboardData.recent_patients.length > 0 ? (
           <ul className="list-group">
-            {recentPatients.map(patient => (
+            {dashboardData.recent_patients.map(patient => (
               <li key={patient.id} className="list-group-item d-flex justify-content-between align-items-center">
                 {patient.name}
                 <span className="badge bg-secondary">Last Visit: {patient.lastVisit}</span>
