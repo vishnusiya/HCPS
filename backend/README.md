@@ -1,3 +1,0 @@
-admin
-admin@gmail.com
-admin@123
