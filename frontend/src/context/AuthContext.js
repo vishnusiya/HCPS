@@ -21,8 +21,8 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const register = async (username, email, password, role) => {
-        await axiosInstance.post('auth/users/', { username, email, password, role });
+    const register = async (data) => {
+        await axiosInstance.post('auth/users/', data);
     };
 
     const logout = () => {

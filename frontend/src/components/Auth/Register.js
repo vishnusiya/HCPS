@@ -5,12 +5,13 @@ import { useAuth } from '../../context/AuthContext';
 
 const Register = () => {
     const { register: registerUser } = useAuth();
-    const { register, handleSubmit, formState: { errors } } = useForm();
+    const { register, handleSubmit, watch, formState: { errors } } = useForm();
     const navigate = useNavigate();
+    const role = watch('role');
 
     const onSubmit = async (data) => {
         try {
-            await registerUser(data.username, data.email, data.password, data.role);
+            await registerUser(data);
             navigate('/login');
         } catch (error) {
             console.error('Registration failed', error);
@@ -62,6 +63,49 @@ const Register = () => {
                                     </select>
                                     {errors.role && <div className="invalid-feedback">{errors.role.message}</div>}
                                 </div>
+
+                                {role === 'doctor' && (
+                                    <>
+                                        <div className="mb-3">
+                                            <label className="form-label">Specialization</label>
+                                            <input type="text" className="form-control" {...register('specialization', { required: 'Specialization is required' })} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">License Number</label>
+                                            <input type="text" className="form-control" {...register('license_number', { required: 'License number is required' })} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">Phone Number</label>
+                                            <input type="text" className="form-control" {...register('phone_number')} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">Address</label>
+                                            <input type="text" className="form-control" {...register('address')} />
+                                        </div>
+                                    </>
+                                )}
+
+                                {role === 'patient' && (
+                                    <>
+                                        <div className="mb-3">
+                                            <label className="form-label">Date of Birth</label>
+                                            <input type="date" className="form-control" {...register('date_of_birth')} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">Address</label>
+                                            <input type="text" className="form-control" {...register('address')} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">Phone Number</label>
+                                            <input type="text" className="form-control" {...register('phone_number')} />
+                                        </div>
+                                        <div className="mb-3">
+                                            <label className="form-label">Blood Type</label>
+                                            <input type="text" className="form-control" {...register('blood_type')} />
+                                        </div>
+                                    </>
+                                )}
+
                                 <button type="submit" className="btn btn-primary">Register</button>
                             </form>
                         </div>
