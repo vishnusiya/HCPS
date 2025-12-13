@@ -1,119 +1,58 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import PrivateRoute from './components/Auth/PrivateRoute';
-import Layout from './components/Shared/Layout';  // Make sure this line is correct!
-
-// Auth Components
+import PrivateRoute from './components/Shared/PrivateRoute';
 import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
-
-// Admin Components
+import Home from './components/Home/Home';
 import AdminDashboard from './components/Admin/AdminDashboard';
+import DoctorDashboard from './components/Doctor/DoctorDashboard';
+import PatientDashboard from './components/Patient/PatientDashboard';
+import Unauthorized from './components/Shared/Unauthorized';
+import Layout from './components/Layout/Layout';
 import ManageDoctors from './components/Admin/ManageDoctors';
 import ManagePatients from './components/Admin/ManagePatients';
-import ViewAppointments from './components/Admin/ViewAppointments';
-
-// Doctor Components
-import DoctorDashboard from './components/Doctor/DoctorDashboard';
-import DoctorAppointments from './components/Doctor/DoctorAppointments';
-
-// Patient Components
-import PatientDashboard from './components/Patient/PatientDashboard';
 import BookAppointment from './components/Patient/BookAppointment';
-import MyAppointments from './components/Patient/MyAppointments';
+import ViewAppointments from './components/Doctor/ViewAppointments';
 import MedicalHistory from './components/Patient/MedicalHistory';
 import OrganDonation from './components/Patient/OrganDonation';
+import Feedback from './components/Patient/Feedback';
 
-// Public Components
-import Home from './components/Public/Home';
-import About from './components/Public/About';
-import Contact from './components/Public/Contact';
-
-// Styles
 import './App.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+
 
 function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="app-container">
-          <Routes>
-            {/* Public Routes */}
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            {/* public routes */}
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            <Route path="unauthorized" element={<Unauthorized />} />
             <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
 
-            {/* Protected Routes with Layout */}
-            <Route element={<Layout />}>
-              {/* Admin Routes */}
-              <Route path="/admin/dashboard" element={
-                <PrivateRoute role="admin">
-                  <AdminDashboard />
-                </PrivateRoute>
-              } />
-              <Route path="/admin/doctors" element={
-                <PrivateRoute role="admin">
-                  <ManageDoctors />
-                </PrivateRoute>
-              } />
-              <Route path="/admin/patients" element={
-                <PrivateRoute role="admin">
-                  <ManagePatients />
-                </PrivateRoute>
-              } />
-              <Route path="/admin/appointments" element={
-                <PrivateRoute role="admin">
-                  <ViewAppointments />
-                </PrivateRoute>
-              } />
-
-              {/* Doctor Routes */}
-              <Route path="/doctor/dashboard" element={
-                <PrivateRoute role="doctor">
-                  <DoctorDashboard />
-                </PrivateRoute>
-              } />
-              <Route path="/doctor/appointments" element={
-                <PrivateRoute role="doctor">
-                  <DoctorAppointments />
-                </PrivateRoute>
-              } />
-
-              {/* Patient Routes */}
-              <Route path="/patient/dashboard" element={
-                <PrivateRoute role="patient">
-                  <PatientDashboard />
-                </PrivateRoute>
-              } />
-              <Route path="/patient/book-appointment" element={
-                <PrivateRoute role="patient">
-                  <BookAppointment />
-                </PrivateRoute>
-              } />
-              <Route path="/patient/my-appointments" element={
-                <PrivateRoute role="patient">
-                  <MyAppointments />
-                </PrivateRoute>
-              } />
-              <Route path="/patient/medical-history" element={
-                <PrivateRoute role="patient">
-                  <MedicalHistory />
-                </PrivateRoute>
-              } />
-              <Route path="/patient/organ-donation" element={
-                <PrivateRoute role="patient">
-                  <OrganDonation />
-                </PrivateRoute>
-              } />
+            {/* private routes */}
+            <Route element={<PrivateRoute allowedRoles={['admin']} />}>
+              <Route path="admin" element={<AdminDashboard />} />
+              <Route path="admin/doctors" element={<ManageDoctors />} />
+              <Route path="admin/patients" element={<ManagePatients />} />
             </Route>
-
-            {/* 404 Redirect */}
-            <Route path="*" element={<Navigate to="/" />} />
-          </Routes>
-        </div>
+            <Route element={<PrivateRoute allowedRoles={['doctor']} />}>
+              <Route path="doctor" element={<DoctorDashboard />} />
+              <Route path="doctor/appointments" element={<ViewAppointments />} />
+            </Route>
+            <Route element={<PrivateRoute allowedRoles={['patient']} />}>
+              <Route path="patient" element={<PatientDashboard />} />
+              <Route path="patient/book-appointment" element={<BookAppointment />} />
+              <Route path="patient/medical-history" element={<MedicalHistory />} />
+              <Route path="patient/organ-donation" element={<OrganDonation />} />
+              <Route path="patient/feedback" element={<Feedback />} />
+            </Route>
+          </Route>
+        </Routes>
       </Router>
     </AuthProvider>
   );
